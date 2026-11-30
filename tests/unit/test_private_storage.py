@@ -11,6 +11,7 @@ def configure_roots(settings, root):
     settings.FILE_UPLOAD_TEMP_DIR = root / "uploads"
     settings.STATIC_ROOT = root / "collected-static"
     settings.STATICFILES_DIRS = [root / "static-source"]
+    settings.STORAGES = settings.STORAGES.copy()
 
 
 @pytest.mark.parametrize("domain", ("materials", "submissions"))

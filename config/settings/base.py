@@ -90,8 +90,17 @@ USE_TZ = True
 PRIVATE_MEDIA_ROOT = Path(
     os.environ.get("PRIVATE_MEDIA_ROOT") or BASE_DIR / ".local" / "private-media"
 )
+FILE_UPLOAD_TEMP_DIR = Path(
+    os.environ.get("PRIVATE_UPLOAD_TEMP_DIR")
+    or PRIVATE_MEDIA_ROOT.parent / "private-uploads"
+)
 STATIC_URL = "/static/"
 STATIC_ROOT = Path(
     os.environ.get("DJANGO_STATIC_ROOT") or BASE_DIR / ".local" / "static"
 )
 STATICFILES_DIRS = [BASE_DIR / "static"] if (BASE_DIR / "static").is_dir() else []
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    "private": {"BACKEND": "apps.materials.storage.PrivateFileStorage"},
+}
