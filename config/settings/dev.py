@@ -1,0 +1,9 @@
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parents[2] / ".env", interpolate=False)
+
+from .base import *  # noqa: E402, F403
+
+DEBUG = True
