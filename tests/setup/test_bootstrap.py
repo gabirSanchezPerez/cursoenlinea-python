@@ -11,6 +11,15 @@ class BootstrapTests(unittest.TestCase):
     def run_python(self, *arguments):
         env = os.environ.copy()
         env.pop("DJANGO_SETTINGS_MODULE", None)
+        env.update(
+            DJANGO_SECRET_KEY="test-secret-" * 6,
+            DJANGO_ALLOWED_HOSTS="localhost",
+            DJANGO_CSRF_TRUSTED_ORIGINS="https://localhost",
+            DB_NAME="plataforma_cursos",
+            DB_USER="cursos_app",
+            DB_PASSWORD="test-only",
+            PRIVATE_MEDIA_ROOT=str(ROOT / ".local" / "private-media"),
+        )
         return subprocess.run(
             [sys.executable, *arguments],
             cwd=ROOT,
