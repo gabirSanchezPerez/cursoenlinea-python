@@ -52,8 +52,11 @@ assert db["OPTIONS"]["isolation_level"] == "read committed"
         if not os.environ.get("DB_PASSWORD", local.get("DB_PASSWORD")):
             self.skipTest("Local DB_PASSWORD has not been provided")
 
-        result = self.run_django(
-            """from django.db import connection
+        result = self.run_django("""import django
+from django.db import connection
+
+django.setup()
+
 with connection.cursor() as cursor:
     cursor.execute("SELECT 1")
     assert cursor.fetchone() == (1,)
@@ -73,6 +76,5 @@ with connection.cursor() as cursor:
         "WHERE SCHEMA_NAME = DATABASE()"
     )
     assert cursor.fetchone() == ("utf8mb4",)
-"""
-        )
+""")
         self.assertEqual(result.returncode, 0, result.stderr)

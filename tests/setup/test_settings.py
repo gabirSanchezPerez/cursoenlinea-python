@@ -54,7 +54,9 @@ class SettingsTests(unittest.TestCase):
     def test_production_requires_secret_and_hosts(self):
         for key in ("DJANGO_SECRET_KEY", "DJANGO_ALLOWED_HOSTS"):
             with self.subTest(key=key):
-                result = self.run_settings("prod", "assert not settings.DEBUG", **{key: ""})
+                result = self.run_settings(
+                    "prod", "assert not settings.DEBUG", **{key: ""}
+                )
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("ImproperlyConfigured", result.stderr)
                 self.assertIn(key, result.stderr)

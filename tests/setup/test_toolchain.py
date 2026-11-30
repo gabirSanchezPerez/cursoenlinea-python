@@ -28,18 +28,18 @@ class ToolchainTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         self.assertIn("test_bootstrap.py", result.stdout)
 
-        with tempfile.TemporaryDirectory(dir=ROOT / ".venv") as directory:
+        with tempfile.TemporaryDirectory(dir=ROOT) as directory:
             probe = Path(directory) / "test_django_profile.py"
             probe.write_text(
                 "def test_settings(settings):\n"
                 "    assert settings.SETTINGS_MODULE == 'config.settings.dev'\n",
                 encoding="utf-8",
             )
-            result = self.run_tool("pytest", "-q", str(probe))
+            result = self.run_tool("pytest", "-c", "pyproject.toml", "-q", str(probe))
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
 
     def test_ruff_and_black_check_good_and_bad_examples(self):
-        with tempfile.TemporaryDirectory(dir=ROOT / ".venv") as directory:
+        with tempfile.TemporaryDirectory() as directory:
             good = Path(directory) / "good.py"
             bad = Path(directory) / "bad.py"
             good.write_text("number = 1\n", encoding="utf-8")
@@ -50,8 +50,14 @@ class ToolchainTests(unittest.TestCase):
                 ("black", "--check", "would reformat"),
             ):
                 with self.subTest(tool=tool):
-                    valid = self.run_tool(tool, command, "--config", "pyproject.toml", str(good))
+                    valid = self.run_tool(
+                        tool, command, "--config", "pyproject.toml", str(good)
+                    )
                     self.assertEqual(valid.returncode, 0, valid.stderr + valid.stdout)
-                    invalid = self.run_tool(tool, command, "--config", "pyproject.toml", str(bad))
-                    self.assertEqual(invalid.returncode, 1, invalid.stderr + invalid.stdout)
+                    invalid = self.run_tool(
+                        tool, command, "--config", "pyproject.toml", str(bad)
+                    )
+                    self.assertEqual(
+                        invalid.returncode, 1, invalid.stderr + invalid.stdout
+                    )
                     self.assertIn(error, invalid.stderr + invalid.stdout)
