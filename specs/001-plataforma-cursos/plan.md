@@ -74,6 +74,7 @@ apps/
 templates/
 assets/css/input.css
 static/css/app.css
+static/js/private-video.js
 static/js/youtube-player.js
 requirements/{base,dev}.txt
 tests/{unit,permissions,integration,web,browser}/
@@ -83,10 +84,12 @@ Cada app tendrá los modelos, migraciones, vistas, formularios, `services.py` y 
 
 ## Diseño de implementación
 
-- **Cuentas y publicación** — Usuario personalizado desde `accounts/0001_initial`. Roles de administrador, docente y estudiante. Un administrador crea materias en borrador y asigna docentes. El docente asignado crea y publica de forma independiente materia, material y actividad. La visibilidad del estudiante requiere inscripción vigente y publicación conjunta de materia y elemento.
+- **Cuentas y publicación** — Usuario personalizado desde `accounts/0001_initial`. Roles de administrador, docente y estudiante. El administrador crea la materia en borrador y la asigna a un docente. El docente asignado crea los materiales y las actividades de la materia y publica por separado la materia y cada elemento. La visibilidad del estudiante requiere inscripción vigente y publicación conjunta de materia y elemento.
 - **Seguridad y configuración** — `base.py` concentra defaults comunes, `dev.py` usa entorno local, `prod.py` exige variables para secretos, base, host, orígenes CSRF y rutas privadas. Usar sesiones seguras y CSRF en POST, HTTPS en producción, HSTS tras verificar TLS, CSP ajustada para el iframe y cabeceras de seguridad. Usar datos del proxy para TLS solo tras verificar que el proxy de confianza controla el encabezado. [Lista de despliegue de Django](https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/)
 - **Cargas y descarga** — Claves generadas por el servidor y storage privado. Validador de tamaño y tipo por categoría antes de aceptar y registrar. En MP4 verificar estructura de contenedor, en OOXML entradas y estructura esperadas con límites de inspección, en PDF firma y estructura básica, y en imágenes identificar y verificar con Pillow sin decodificar datos ilimitados. Comparar formato con extensión y emitir tipo validado. La descarga de video soporta reproducción y seek según el [contrato web](contracts/web.md).
 - **YouTube** — Validar la sintaxis del ID extraído de orígenes permitidos y almacenar solamente ese ID. El iframe y su adaptador oficial se limitan a materiales publicados autorizados. Mostrar el estado de indisponibilidad en la tarjeta al recibir los errores definidos en el [ADR](../../docs/adr/0002-reproductor-youtube.md).
+- **Video propio** — Usar el elemento de video del navegador y mostrar «No se pudo reproducir este video» ante un error de reproducción. Conservar la tarjeta y el acceso a los demás materiales. Validar reproducción y seek con un MP4 de referencia, y simular el error por separado. La admisión de MP4 sigue las reglas de FR-008.
+- **Baja lógica** — Los servicios internos de `courses` y `activities` registran `deleted_at` en materias y entregas. Las políticas excluyen el recurso y sus archivos del acceso ordinario. Se mantienen las relaciones, los archivos y la unicidad de la entrega. La operación queda en la capa de servicios.
 - **Plazo, nota y avisos** — Validación de plazo en el servidor y unicidad de entrega en MySQL. Nota en décimas, autor asignado y motivo obligatorio al corregir. Calificación, evento de auditoría y aviso interno en una sola transacción. El estudiante siempre consulta sus propios resultados y avisos. Las descargas privadas y los datos académicos conservan políticas distintas según su recurso.
 - **Reutilización** — Formularios y vistas traducen entrada y salida HTTP. Los servicios validan reglas y transacciones por datos de dominio. El contrato vigente es web y un futuro adaptador DRF reutilizará servicios y políticas de permisos.
 
@@ -95,7 +98,7 @@ Cada app tendrá los modelos, migraciones, vistas, formularios, `services.py` y 
 1. Antes de cada cambio de comportamiento, escribir y ejecutar la prueba que falla por el requisito, hacer pasar el caso con el código mínimo y refactorizar. La PR enlaza requisito, escenario y evidencia de ejecución.
 2. **Modelos y servicios** — Probar restricciones e invariantes en MySQL, transiciones, concurrencia de entregas y correcciones, compensación de storage y rollback. Probar decimal válido y límites, archivos inválidos y tamaño exacto. Probar que la nota, el evento de auditoría y el aviso se confirman juntos y se revierten juntos ante un fallo.
 3. **Permisos** — Matriz parametrizada por operación, rol, actividad de cuenta, asignación, inscripción vigente, titularidad, publicación del padre y del elemento y borrado lógico. Cubrir cada regla con aceptación y rechazo y verificar ramas al 100 % en `permissions.py`. Probar también el resultado observable por vista, incluyendo listados, ID directo, petición con Range, cambio de permisos entre peticiones y escritura de un objeto ajeno. Los casos denegados verifican ausencia de bytes, metadatos o mutaciones según corresponda.
-4. **Formularios y vistas** — Probar CSRF, cargas multipart, mensajes, redirecciones, respuesta privada y cabeceras. Rangos simples, límites, GET/HEAD y reanudación. Probar ID de YouTube válido e inválido y errores de reproductor con un sustituto controlado.
+4. **Formularios y vistas** — Probar CSRF y que las rutas multipart de materiales y entregas instalen el manejador privado antes de procesar el cuerpo. Por categoría, comprobar aceptación al límite exacto y rechazo por un byte adicional, limpieza de temporales y ausencia de registro en el rechazo. Probar mensajes, redirecciones, respuesta privada, cabeceras, rangos simples, GET/HEAD y reanudación. Probar ID de YouTube válido e inválido y errores de reproducción con eventos controlados.
 5. **Navegador y host** — Verificar recorridos principales, responsive y teclado. Ejecutar comprobaciones reales de YouTube y seek en el host objetivo. Antes de cerrar cada tarea deben pasar `pytest`, `ruff check .` y `black --check .`. Para migraciones, añadir revisión DDL y ensayo en MySQL.
 
 ## Trazabilidad de requisitos
@@ -107,7 +110,7 @@ Cada app tendrá los modelos, migraciones, vistas, formularios, `services.py` y 
 | FR-003 | `accounts` y autenticación | Historia 2, SC-002. CRUD operativo con baja lógica y resguardo de historial. |
 | FR-004 | `enrollments`, relación de asignación y políticas | Historia 2, SC-002. Concesión y revocación por docente asignado. |
 | FR-005 | Consultas de `courses`, `materials` y `activities`, adaptador YouTube | Historia 3, SC-001. Publicación dual, disponibilidad y degradación por tarjeta. |
-| FR-006 | `permissions.py` por dominio y vistas de archivo | Historias 1–3, SC-001 y SC-002. Acceso directo, rangos, inactividad y revocación. |
+| FR-006 | `permissions.py` por dominio, vistas de archivo y servicios de baja lógica | Historias 1–4, SC-001 y SC-002. Acceso directo, rangos, inactividad, revocación y conservación de referencias tras las bajas. |
 | FR-007 | `activities`, servicio de entrega y restricción MySQL | Historia 4, SC-003. Plazo, unicidad, concurrencia y recuperación ante carga fallida. |
 | FR-008 | Validadores de `materials` y `activities`, upload handler | Historia 4, SC-004. Tipo, extensión, tamaño y limpieza del temporal. |
 | FR-009 | `grades`, servicio de nota y revisión | Historia 5, SC-003 y SC-004. Escala y corrección autorizada. |
@@ -123,9 +126,9 @@ Cada app tendrá los modelos, migraciones, vistas, formularios, `services.py` y 
 | Los streams de video consumen workers WSGI o el proxy altera los rangos | Probar seek y navegación concurrente a través del proxy real. Usar descarga nativa privada si existe soporte y pasa el contrato. Si el host no sostiene la concurrencia requerida, reevaluar el host. |
 | El host carece de Python, MySQL 8.4 o cron adecuados | Confirmar soporte, acceso de administración y TLS antes de contratar o desplegar. Asegurar backups de BD y archivos privados con ensayo de restauración. |
 | El código del navegador depende de YouTube | Probar fallos del iframe y CSP. Mostrar el estado por material y usar pruebas deterministas con eventos simulados. |
-| MP4 es un contenedor y el navegador puede carecer de un códec del archivo | Probar exportaciones MP4 de referencia en navegador móvil y de escritorio. Documentar una exportación compatible para docentes y el fallo de reproducción. |
+| MP4 es un contenedor y el navegador puede carecer de un códec del archivo | Probar reproducción y seek con un MP4 de referencia en navegador móvil y de escritorio. Simular el fallo para verificar el mensaje y que los demás materiales siguen accesibles. |
 | Datos SQL y archivos quedan desalineados tras una caída | Claves inmutables, compensación, reconciliación de huérfanos y prueba de restauración conjunta. |
 
 ## Complexity Tracking
 
-La integración JavaScript se limita al reproductor aprobado en ADR. La lectura de rangos responde al requisito de reproducción de video propio. Los componentes forman parte del monolito y reutilizan la infraestructura del entorno.
+El reproductor de YouTube usa la integración aprobada en ADR. El video propio usa eventos nativos del navegador para anunciar fallos de reproducción. La lectura de rangos y las políticas de acceso forman parte del monolito.

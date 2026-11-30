@@ -66,8 +66,7 @@ Pendientes: ninguno.
 - Toda carga de archivos debe validar tipo, extensión y tamaño. Los secretos deben proporcionarse
   exclusivamente mediante variables de entorno. La protección CSRF y las cabeceras de seguridad
   deben estar activas.
-- Las calificaciones deben tratarse como datos sensibles, con acceso limitado a quienes lo
-  requieren y con cambios auditables. El borrado de usuarios, materias y entregas debe ser lógico.
+- Las calificaciones deben tratarse como datos sensibles, con acceso limitado a quienes lo requieren y con cambios auditables. El borrado de usuarios, materias y entregas debe ser lógico.
 
 ### VI. Migraciones de base de datos
 

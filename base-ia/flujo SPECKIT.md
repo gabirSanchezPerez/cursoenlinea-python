@@ -71,3 +71,11 @@ Genera las tareas respetando la constitución:
 - Marca con [P] las tareas que pueden hacerse en paralelo.
 - Los permisos se prueban al 100 %: incluye tareas específicas para ello.
 - No incluyas la API (DRF) ni notificaciones por correo, quedan fuera de esta versión.
+
+## $speckit-implement
+Implementa únicamente la Fase 1 (T001–T010) de tasks.md, en orden y respetando las dependencias. Reglas:
+- Test-first: ejecuta cada prueba en rojo y confírmame que falla por la razón correcta antes de implementar.
+- Un commit por tarea, mensaje "T0xx: descripción".
+- Los datos de conexión a MySQL (base plataforma_cursos, usuario cursos_app) van en un archivo .env que NO se commitea. Crea un .env.example sin secretos y pídeme la clave en lugar de inventarla.
+- Detente al terminar la fase y muéstrame la evidencia de la "prueba independiente" de la Fase 1.
+- No avances a la Fase 2 sin mi confirmación.
