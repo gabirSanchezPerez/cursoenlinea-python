@@ -4,7 +4,7 @@ Esta guía se ejecuta una vez implementado el diseño. Usar una base local vací
 
 ## 1. Preparar Windows y MySQL
 
-Instalar CPython 3.12 x64 y MySQL 8.4 con InnoDB y utf8mb4. Preparar una base de desarrollo y un usuario capaz de crear o usar la base de pruebas con los permisos que necesita pytest-django. El proceso de producción utiliza una cuenta con permisos limitados. Proporcionar las credenciales de desarrollo por variables de entorno en la sesión o mediante el gestor de secretos del entorno.
+Usar CPython 3.12 x64 y MySQL 8.0.11 o posterior con InnoDB y utf8mb4 para validar en desarrollo. Preparar una base de desarrollo y un usuario capaz de crear o usar la base de pruebas con los permisos que necesita pytest-django. El proceso de producción utiliza una cuenta con permisos limitados. Proporcionar las credenciales de desarrollo por variables de entorno en la sesión o mediante el gestor de secretos del entorno.
 
 ```powershell
 py -3.12 -m venv .venv
@@ -51,7 +51,7 @@ Consolidar resultados por requisito del [plan](plan.md). Ejecutar pruebas de res
 | Escenario | Comprobación |
 | --- | --- |
 | Alta y publicación | Crear dos estudiantes y una materia, asignar un docente y conceder acceso solo a uno. Publicar la materia, materiales y actividad de forma independiente. La materia y el elemento deben estar publicados para el acceso de estudiante. |
-| Contenido y permisos | Con cuenta autorizada, abrir documento y video embebido y buscar un punto del MP4. Comprobar que otro estudiante, un anónimo y una cuenta desactivada quedan bloqueados incluso por URL directa. Revocar acceso y repetir una solicitud de rango. |
+| Contenido y permisos | Con cuenta autorizada, abrir documento y video embebido, reproducir un MP4 de referencia y hacer un salto. Simular un fallo del video propio y comprobar «No se pudo reproducir este video» y que los otros materiales siguen accesibles. Comprobar que otro estudiante, un anónimo y una cuenta desactivada quedan bloqueados incluso por URL directa. Revocar acceso y repetir una solicitud de rango. |
 | Carga y plazo | Subir archivos admitidos de tamaño exacto por categoría. Rechazar un byte adicional, extensión incompatible y formato incorrecto. Subir una entrega válida a tiempo y rechazar tanto el segundo intento válido como una primera entrega después del plazo. |
 | Calificación | Ver el estado pendiente, guardar una nota con un decimal y corregirla con motivo. Comprobar valor inmediato, un aviso dentro de la plataforma al titular por evento. Verificar el historial, los límites de escala, el aislamiento entre estudiantes y que nadie fuera de la asignación pueda calificar. |
 | YouTube | Inyectar una respuesta de reproductor 100, 101 o 150 y comprobar «Video no disponible» con tarjeta y demás materiales accesibles. Verificar que errores de red o cliente se comunican como fallos de reproducción. Hacer una comprobación manual de la CSP y del reproductor real con el dominio del host. |

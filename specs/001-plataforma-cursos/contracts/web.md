@@ -30,6 +30,8 @@ Las URLs solo identifican recursos. La política comprueba cuenta activa, asigna
 
 Siempre usar `Cache-Control: private, no-store` en las respuestas privadas, `X-Content-Type-Options: nosniff` y tipo de contenido validado. El proxy conserva los encabezados y evita comprimir o transformar estos cuerpos. Cada petición, incluido un salto a otro rango, evalúa permisos de nuevo. [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#section-14)
 
+Ante un error de reproducción de video propio, la tarjeta permanece visible y anuncia «No se pudo reproducir este video». Los demás materiales publicados permanecen accesibles.
+
 ## Reproductor YouTube
 
 El formulario permite ID o URL HTTPS admitida. El servidor guarda el ID validado y el navegador carga un reproductor oficial embebido a partir del ID. Proveer título accesible al iframe y un mensaje legible por tecnologías de asistencia. Los errores documentados de video eliminado, privado o con inserción deshabilitada muestran «Video no disponible» en el mismo material y dejan disponibles los demás materiales. Los errores temporales mantienen la tarjeta e indican que puede reintentarse la reproducción. [ADR](../../../docs/adr/0002-reproductor-youtube.md)
