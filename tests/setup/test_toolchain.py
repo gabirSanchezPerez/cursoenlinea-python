@@ -50,12 +50,13 @@ class ToolchainTests(unittest.TestCase):
                 ("black", "--check", "would reformat"),
             ):
                 with self.subTest(tool=tool):
+                    flags = ("--no-cache",) if tool == "black" else ()
                     valid = self.run_tool(
-                        tool, command, "--config", "pyproject.toml", str(good)
+                        tool, command, *flags, "--config", "pyproject.toml", str(good)
                     )
                     self.assertEqual(valid.returncode, 0, valid.stderr + valid.stdout)
                     invalid = self.run_tool(
-                        tool, command, "--config", "pyproject.toml", str(bad)
+                        tool, command, *flags, "--config", "pyproject.toml", str(bad)
                     )
                     self.assertEqual(
                         invalid.returncode, 1, invalid.stderr + invalid.stdout

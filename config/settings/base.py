@@ -26,6 +26,7 @@ ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 
 INSTALLED_APPS = [
+    "apps.accounts.apps.AccountsConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -57,6 +58,8 @@ TEMPLATES = [
     }
 ]
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+AUTH_USER_MODEL = "accounts.User"
+PASSWORD_HASHERS = ["django.contrib.auth.hashers.Argon2PasswordHasher"]
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.mysql",
@@ -65,6 +68,7 @@ DATABASES = {
         "PASSWORD": os.environ.get("DB_PASSWORD", ""),
         "HOST": os.environ.get("DB_HOST", "127.0.0.1"),
         "PORT": os.environ.get("DB_PORT", "3306"),
+        "TEST": {"CHARSET": "utf8mb4"},
         "OPTIONS": {
             "charset": "utf8mb4",
             "isolation_level": "read committed",
@@ -86,8 +90,17 @@ USE_TZ = True
 PRIVATE_MEDIA_ROOT = Path(
     os.environ.get("PRIVATE_MEDIA_ROOT") or BASE_DIR / ".local" / "private-media"
 )
+FILE_UPLOAD_TEMP_DIR = Path(
+    os.environ.get("PRIVATE_UPLOAD_TEMP_DIR")
+    or PRIVATE_MEDIA_ROOT.parent / "private-uploads"
+)
 STATIC_URL = "/static/"
 STATIC_ROOT = Path(
     os.environ.get("DJANGO_STATIC_ROOT") or BASE_DIR / ".local" / "static"
 )
 STATICFILES_DIRS = [BASE_DIR / "static"] if (BASE_DIR / "static").is_dir() else []
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    "private": {"BACKEND": "apps.materials.storage.PrivateFileStorage"},
+}
