@@ -72,7 +72,8 @@ DATABASES = {
                 "SET SESSION sql_mode = IF("
                 "FIND_IN_SET('STRICT_TRANS_TABLES', @@SESSION.sql_mode), "
                 "@@SESSION.sql_mode, "
-                "CONCAT_WS(',', NULLIF(@@SESSION.sql_mode, ''), 'STRICT_TRANS_TABLES'))"
+                "CONCAT_WS(',', NULLIF(@@SESSION.sql_mode, ''), 'STRICT_TRANS_TABLES')), "
+                "SESSION default_storage_engine = 'InnoDB'"
             ),
         },
     }

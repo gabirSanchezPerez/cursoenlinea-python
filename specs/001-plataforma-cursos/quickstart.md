@@ -4,7 +4,7 @@ Esta guía se ejecuta una vez implementado el diseño. Usar una base local vací
 
 ## 1. Preparar Windows y MySQL
 
-Instalar CPython 3.12 x64 y MySQL 8.4 con InnoDB y utf8mb4. Preparar una base de desarrollo y un usuario capaz de crear o usar la base de pruebas con los permisos que necesita pytest-django. El proceso de producción utiliza una cuenta con permisos limitados. Proporcionar las credenciales de desarrollo por variables de entorno en la sesión o mediante el gestor de secretos del entorno.
+Usar CPython 3.12 x64 y MySQL 8.0.11 o posterior con InnoDB y utf8mb4 para validar en desarrollo. Preparar una base de desarrollo y un usuario capaz de crear o usar la base de pruebas con los permisos que necesita pytest-django. El proceso de producción utiliza una cuenta con permisos limitados. Proporcionar las credenciales de desarrollo por variables de entorno en la sesión o mediante el gestor de secretos del entorno.
 
 ```powershell
 py -3.12 -m venv .venv

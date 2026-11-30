@@ -51,7 +51,9 @@ class TailwindBuildTests(unittest.TestCase):
     def test_build_scans_literal_classes_and_writes_minified_css(self):
         self.assertTrue(BUILD.is_file(), "The Windows Tailwind build script is missing")
         if not CLI.is_file():
-            self.skipTest("Install the pinned Tailwind binary in .tools to verify output")
+            self.skipTest(
+                "Install the pinned Tailwind binary in .tools to verify output"
+            )
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

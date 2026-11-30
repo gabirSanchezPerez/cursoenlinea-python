@@ -52,7 +52,9 @@ assert db["OPTIONS"]["isolation_level"] == "read committed"
         if not os.environ.get("DB_PASSWORD", local.get("DB_PASSWORD")):
             self.skipTest("Local DB_PASSWORD has not been provided")
 
-        result = self.run_django("""import django
+        result = self.run_django("""import re
+
+import django
 from django.db import connection
 
 django.setup()
@@ -66,7 +68,9 @@ with connection.cursor() as cursor:
     )
     database, version, charset, sql_mode, isolation, engine = cursor.fetchone()
     assert database == "plataforma_cursos", database
-    assert version.startswith("8.4."), version
+    version_number = re.match(r"[0-9]+[.][0-9]+[.][0-9]+", version)
+    assert version_number and "mariadb" not in version.casefold(), version
+    assert tuple(map(int, version_number[0].split("."))) >= (8, 0, 11), version
     assert charset == "utf8mb4", charset
     assert "STRICT_TRANS_TABLES" in sql_mode.split(","), sql_mode
     assert isolation == "READ-COMMITTED", isolation
