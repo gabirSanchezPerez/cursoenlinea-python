@@ -55,6 +55,7 @@ def test_mysql_rejects_unrecognized_roles_and_duplicate_usernames(user_model):
     user_model.objects.create(username="unique", role="STUDENT")
     for username, role in (
         ("bad-role", "UNKNOWN"),
+        ("lowercase-role", "admin"),
         ("missing-role", ""),
         ("unique", "ADMIN"),
     ):
