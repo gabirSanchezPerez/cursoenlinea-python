@@ -21,6 +21,9 @@ if not CSRF_TRUSTED_ORIGINS or any(
     raise ImproperlyConfigured("DJANGO_CSRF_TRUSTED_ORIGINS must contain HTTPS origins")
 
 PRIVATE_MEDIA_ROOT = Path(required_env("PRIVATE_MEDIA_ROOT"))
+for variable in ("DB_NAME", "DB_USER", "DB_PASSWORD"):
+    required_env(variable)
+
 SECURE_SSL_REDIRECT = True
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True

@@ -53,6 +53,26 @@ TEMPLATES = [
     }
 ]
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.mysql",
+        "NAME": os.environ.get("DB_NAME", "plataforma_cursos"),
+        "USER": os.environ.get("DB_USER", "cursos_app"),
+        "PASSWORD": os.environ.get("DB_PASSWORD", ""),
+        "HOST": os.environ.get("DB_HOST", "127.0.0.1"),
+        "PORT": os.environ.get("DB_PORT", "3306"),
+        "OPTIONS": {
+            "charset": "utf8mb4",
+            "isolation_level": "read committed",
+            "init_command": (
+                "SET SESSION sql_mode = IF("
+                "FIND_IN_SET('STRICT_TRANS_TABLES', @@SESSION.sql_mode), "
+                "@@SESSION.sql_mode, "
+                "CONCAT_WS(',', NULLIF(@@SESSION.sql_mode, ''), 'STRICT_TRANS_TABLES'))"
+            ),
+        },
+    }
+}
 LANGUAGE_CODE = "es-mx"
 TIME_ZONE = os.environ.get("DJANGO_TIME_ZONE", "America/Mexico_City")
 USE_I18N = True
