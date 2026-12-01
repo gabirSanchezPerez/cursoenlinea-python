@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "apps.accounts.apps.AccountsConfig",
     "apps.courses.apps.CoursesConfig",
     "apps.materials.apps.MaterialsConfig",
+    "apps.activities.apps.ActivitiesConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
