@@ -17,7 +17,7 @@ def _overlap(left, right):
 
 
 class PrivateFileStorage(FileSystemStorage):
-    def __init__(self):
+    def __init__(self, *, temporary=False):
         private = Path(settings.PRIVATE_MEDIA_ROOT).resolve()
         uploads = Path(settings.FILE_UPLOAD_TEMP_DIR).resolve()
         static_roots = [settings.STATIC_ROOT]
@@ -37,7 +37,7 @@ class PrivateFileStorage(FileSystemStorage):
                 "Private media and upload directories must be separate."
             )
         super().__init__(
-            location=private,
+            location=uploads if temporary else private,
             file_permissions_mode=0o600,
             directory_permissions_mode=0o700,
         )
